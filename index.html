@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOMEBREW HUB — Jeux libres PSP & Vita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d0f14;
+    --bg-alt: #14171f;
+    --surface: #1b1f29;
+    --surface-hover: #232837;
+    --line: #2a2f3d;
+    --text: #e9e8e3;
+    --text-dim: #8e93a3;
+    --cyan: #00d9ff;
+    --amber: #ffb347;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+
+  /* subtle scanline texture on the background, not overdone */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(0,217,255,0.07), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(255,179,71,0.06), transparent 40%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(13,15,20,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    padding:16px 20px;
+  }
+  .top-row{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; max-width:1100px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:1.15rem;
+    letter-spacing:0.02em;
+  }
+  .logo .dot{
+    width:10px; height:10px; border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 12px var(--cyan);
+  }
+
+  /* XMB-inspired horizontal category bar — the signature element */
+  .xmb{
+    max-width:1100px; margin:14px auto 0;
+    display:flex; gap:6px; overflow-x:auto;
+    padding:4px 0 2px;
+    scrollbar-width:none;
+  }
+  .xmb::-webkit-scrollbar{display:none;}
+  .xmb button{
+    flex:0 0 auto;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:0.82rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:9px 18px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:all 0.18s ease;
+  }
+  .xmb button:hover{ color:var(--text); border-color:#3a4155; }
+  .xmb button.active{
+    background:var(--cyan);
+    border-color:var(--cyan);
+    color:#04141a;
+  }
+
+  main{ max-width:1100px; margin:0 auto; padding:36px 20px 80px; position:relative; z-index:1;}
+
+  .hero{ margin-bottom:34px; }
+  .hero .eyebrow{
+    color:var(--amber); font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase;
+    display:block; margin-bottom:10px;
+  }
+  .hero h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(1.7rem, 5vw, 2.6rem);
+    line-height:1.15;
+    max-width:640px;
+  }
+  .hero p{ color:var(--text-dim); margin-top:12px; max-width:520px; font-size:0.98rem; }
+
+  .search-row{
+    display:flex; gap:10px; margin-top:22px; flex-wrap:wrap;
+  }
+  .search-row input{
+    flex:1; min-width:200px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:12px 16px;
+    border-radius:10px;
+    font-family:'Inter', sans-serif;
+    font-size:0.95rem;
+  }
+  .search-row input:focus{ outline:2px solid var(--cyan); outline-offset:1px; border-color:transparent; }
+  .search-row input::placeholder{ color:var(--text-dim); }
+
+  .count-line{
+    color:var(--text-dim); font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem; margin:22px 0 14px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:16px;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    transition:transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .card:hover{ transform:translateY(-3px); border-color:#39414f; background:var(--surface-hover); }
+
+  .card .art{
+    aspect-ratio:16/10;
+    background:linear-gradient(135deg, #1e2330, #262c3b);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim); font-family:'JetBrains Mono', monospace; font-size:0.75rem;
+    position:relative;
+    border-bottom:1px solid var(--line);
+  }
+  .card .art img{ width:100%; height:100%; object-fit:cover; }
+  .platform-tag{
+    position:absolute; top:8px; left:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem; letter-spacing:0.05em;
+    padding:3px 8px; border-radius:6px;
+    background:rgba(13,15,20,0.75);
+    border:1px solid var(--line);
+  }
+  .platform-tag.psp{ color:var(--cyan); }
+  .platform-tag.vita{ color:var(--amber); }
+  .platform-tag.app{ color:#9dff8a; }
+
+  .card .info{ padding:14px 14px 16px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .card h3{ font-family:'Space Grotesk', sans-serif; font-size:1rem; font-weight:600; line-height:1.3;}
+  .card .meta{ color:var(--text-dim); font-size:0.78rem; font-family:'JetBrains Mono', monospace; }
+  .card .desc{ color:var(--text-dim); font-size:0.85rem; line-height:1.4; flex:1; }
+
+  .dl-btn{
+    margin-top:10px;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background:transparent;
+    border:1px solid var(--cyan);
+    color:var(--cyan);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600; font-size:0.85rem;
+    padding:9px 14px;
+    border-radius:8px;
+    text-decoration:none;
+    transition:all 0.18s ease;
+  }
+  .dl-btn:hover{ background:var(--cyan); color:#04141a; }
+
+  .empty{
+    text-align:center; padding:60px 20px; color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace; font-size:0.9rem;
+  }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:24px 20px; text-align:center;
+    color:var(--text-dim); font-size:0.8rem;
+    font-family:'JetBrains Mono', monospace;
+  }
+  footer a{ color:var(--cyan); text-decoration:none; }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, .xmb button, .dl-btn{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="logo"><span class="dot"></span>HOMEBREW HUB</div>
+    <span class="mono" style="color:var(--text-dim); font-size:0.78rem;">100% libre & gratuit</span>
+  </div>
+  <nav class="xmb" id="xmb">
+    <button class="active" data-filter="all">Tout</button>
+    <button data-filter="psp">PSP</button>
+    <button data-filter="vita">PS Vita</button>
+    <button data-filter="app">Applications</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="eyebrow">Homebrew — créé par la communauté</span>
+    <h1>Des jeux gratuits et légaux pour ta PSP et ta Vita.</h1>
+    <p>Tous les jeux ici sont des créations homebrew : faites par des développeurs indépendants, libres de droits, à utiliser avec PPSSPP ou Vita3K.</p>
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Rechercher un jeu...">
+    </div>
+  </section>
+
+  <div class="count-line" id="countLine"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyState" style="display:none;">Aucun jeu ne correspond à ta recherche.</div>
+</main>
+
+<footer>
+  Fait avec soin par Ben · <a href="https://github.com/ridboyaboumaharaz-lang" target="_blank">GitHub</a>
+</footer>
+
+<script>
+  // ---- DONNÉES DES JEUX ----
+  // Ajoute tes jeux ici. "image" peut être une URL ou un chemin vers un fichier local (ex: "images/monjeu.jpg")
+  // "file" doit pointer vers ton lien de téléchargement (GitHub Release, Firebase Storage, etc.)
+  const games = [
+    {
+      title: "Exemple: SkyForce Remake",
+      platform: "psp",
+      version: "v1.2",
+      size: "48 MB",
+      desc: "Un shoot'em up vertical rapide, inspiré des arcades classiques.",
+      image: "",
+      file: "#"
+    },
+    {
+      title: "Exemple: Vita Puzzle Quest",
+      platform: "vita",
+      version: "v0.9",
+      size: "112 MB",
+      desc: "Casse-tête relaxant avec plus de 60 niveaux faits main.",
+      image: "",
+      file: "#"
+    },
+    {
+      title: "Exemple: Retro Runner",
+      platform: "psp",
+      version: "v2.0",
+      size: "35 MB",
+      desc: "Jeu de course sans fin façon pixel-art, avec classement local.",
+      image: "",
+      file: "#"
+    },
+    {
+      title: "Exemple: Mon Application",
+      platform: "app",
+      version: "v1.0",
+      size: "20 MB",
+      desc: "Description courte de l'application (APK).",
+      image: "",
+      file: "#"
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+  const countLine = document.getElementById('countLine');
+  const emptyState = document.getElementById('emptyState');
+  const searchInput = document.getElementById('searchInput');
+  const xmbButtons = document.querySelectorAll('#xmb button');
+
+  let activeFilter = 'all';
+  let searchTerm = '';
+
+  function render(){
+    const filtered = games.filter(g => {
+      const matchesFilter = activeFilter === 'all' || g.platform === activeFilter;
+      const matchesSearch = g.title.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesFilter && matchesSearch;
+    });
+
+    countLine.textContent = `${filtered.length} jeu${filtered.length !== 1 ? 'x' : ''} disponible${filtered.length !== 1 ? 's' : ''}`;
+
+    grid.innerHTML = '';
+    emptyState.style.display = filtered.length === 0 ? 'block' : 'none';
+
+    filtered.forEach(g => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const platformLabel = g.platform === 'psp' ? 'PSP' : g.platform === 'vita' ? 'VITA' : 'APP';
+      const artContent = g.image
+        ? `<img src="${g.image}" alt="${g.title}">`
+        : `<span>Pas d'aperçu</span>`;
+      card.innerHTML = `
+        <div class="art">
+          ${artContent}
+          <span class="platform-tag ${g.platform}">${platformLabel}</span>
+        </div>
+        <div class="info">
+          <h3>${g.title}</h3>
+          <span class="meta">${g.version} · ${g.size}</span>
+          <p class="desc">${g.desc}</p>
+          <a class="dl-btn" href="${g.file}" download>Télécharger</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  xmbButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      xmbButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  searchInput.addEventListener('input', (e) => {
+    searchTerm = e.target.value;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
